@@ -1,0 +1,2 @@
+streamlit==1.39.0  # Framework web para construir la interfaz gráfica interactiva
+pandas==2.2.3      # Estructuración y visualización tabular de consultas SQL
