@@ -97,19 +97,24 @@ class DBHandler:
         if peso <= 0:
             raise ValueError("El peso debe ser un número mayor a cero.")
 
-        with self._conectar() as conn:
-            cursor = conn.cursor()
-            id_origen = self._obtener_o_insertar_nodo(cursor, orig_limpio)
-            id_destino = self._obtener_o_insertar_nodo(cursor, dest_limpio)
+        try:
+            with self._conectar() as conn:
+                cursor = conn.cursor()
+                id_origen = self._obtener_o_insertar_nodo(cursor, orig_limpio)
+                id_destino = self._obtener_o_insertar_nodo(cursor, dest_limpio)
 
-            query_insert = """
-            INSERT INTO conexiones (id_origen, id_destino, peso)
-            VALUES (?, ?, ?);
-            """
-            cursor.execute(
-                query_insert, (id_origen, id_destino, float(peso))
-            )
-            conn.commit()
+                query_insert = """
+                INSERT INTO conexiones (id_origen, id_destino, peso)
+                VALUES (?, ?, ?);
+                """
+                cursor.execute(
+                    query_insert, (id_origen, id_destino, float(peso))
+                )
+                conn.commit()
+        except sqlite3.IntegrityError as err:
+            raise ErrorIntegridadBD(f"Error de integridad: {err}") from err
+        except sqlite3.Error as err:
+            raise ErrorOperacionBD(f"Error operativo en SQLite: {err}") from err
 
     def obtener_conexiones_join(self) -> List[Tuple[str, str, float]]:
         """Consulta las conexiones mediante INNER JOIN para armar el grafo."""
