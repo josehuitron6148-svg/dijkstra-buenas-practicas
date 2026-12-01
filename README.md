@@ -1,14 +1,10 @@
-
-"""
 # Taller de Buenas Prácticas - Programación III
 
 **Autor:** José Carlos Isaí Huitrón Barrón
 **Fecha de creación:** 13 de octubre del 2026
-**Descripción:** Taller de buenas prácticas para la clase de programación III.
+**Descripción:** Taller de buenas prácticas para la clase de Programación III.
 
 ---
-
-## Descripción del Proyecto
 
 # Sistema de Cálculo de Rutas Óptimas (Dijkstra con SQLite)
 
@@ -24,8 +20,8 @@ En esta versión final, el sistema evolucionó de guardar la información en arc
 
 ## Herramientas Utilizadas
 * **Lenguaje:** Python 3.13
-* **Interfaz Web:** Streamlit (`1.67.0`)
-* **Manejo de Tablas:** Pandas (`3.0.5`)
+* **Interfaz Web:** Streamlit (`1.39.0`)
+* **Manejo de Tablas:** Pandas (`2.2.3`)
 * **Base de Datos y Gestión Visual:** SQLite (`sqlite3`) e inspección de tablas y llaves foráneas en **DBeaver**
 * **Estándar de Calidad:** PEP 8 validado con `flake8`
 
@@ -34,9 +30,8 @@ En esta versión final, el sistema evolucionó de guardar la información en arc
    ```bash
    pip install -r requirements.txt
 
-## Conclusión de la Materia (Programación III)
-
-A lo largo del semestre en Programación III aprendí la evolución progresiva del proyecto integrador: ver cómo la teoría de grafos y el algoritmo de Dijkstra cobraban vida primero en terminal, luego en una interfaz interactiva con Streamlit y finalmente respaldados por una base de datos formal inspeccionada en DBeaver. También valoré mucho aprender a aplicar estándares profesionales como el manejo específico de excepciones, la validación de datos y el cumplimiento de PEP 8 mediante `flake8`.
+En conclusión de la Materia:
+A lo largo del semestre en Programación aprendí la evolución progresiva del proyecto integrador: ver cómo la teoría de grafos y el algoritmo de Dijkstra cobraban vida primero en terminal, luego en una interfaz interactiva con Streamlit y finalmente respaldados por una base de datos formal inspeccionada en DBeaver. También valoré mucho aprender a aplicar estándares profesionales como el manejo específico de excepciones, la validación de datos y el cumplimiento de PEP 8 mediante flake8.
 
 Por otro lado, lo que más se me dificultó fue mantener la disciplina de separar la lógica de negocio, la interfaz gráfica y la persistencia sin mezclar responsabilidades, así como acostumbrarme a limpiar cada detalle de estilo que exige el linter. Como área de mejora personal, considero que debo seguir practicando el diseño previo de la arquitectura antes de empezar a escribir código y profundizar más en pruebas automatizadas y consultas SQL avanzadas.
 

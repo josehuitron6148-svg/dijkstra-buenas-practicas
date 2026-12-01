@@ -1,16 +1,12 @@
 # Título: Manejador de Persistencia Relacional en SQLite
 # Autor: José Carlos Isaí Huitrón Barrón
-# Fecha: 2026-11-28
+# Fecha: 2026-12-01
 # Descripción: Gestión normalizada de nodos y conexiones con sqlite3 y pandas.
 
 import sqlite3
-
-
 from typing import List, Tuple
 
-
 import pandas as pd
-
 
 from grafos import Grafo
 
@@ -57,11 +53,20 @@ class DBHandler:
                 ON DELETE CASCADE
         );
         """
-        with self._conectar() as conn:
-            cursor = conn.cursor()
-            cursor.execute(query_nodos)
-            cursor.execute(query_conexiones)
-            conn.commit()
+        try:
+            with self._conectar() as conn:
+                cursor = conn.cursor()
+                cursor.execute(query_nodos)
+                cursor.execute(query_conexiones)
+                conn.commit()
+        except sqlite3.OperationalError as err:
+            raise ErrorOperacionBD(
+                f"Error operativo al crear tablas en SQLite: {err}"
+            ) from err
+        except sqlite3.DatabaseError as err:
+            raise ErrorOperacionBD(
+                f"Error estructural de base de datos al crear tablas: {err}"
+            ) from err
 
     def _obtener_o_insertar_nodo(
         self, cursor: sqlite3.Cursor, nombre_nodo: str
@@ -101,7 +106,9 @@ class DBHandler:
             with self._conectar() as conn:
                 cursor = conn.cursor()
                 id_origen = self._obtener_o_insertar_nodo(cursor, orig_limpio)
-                id_destino = self._obtener_o_insertar_nodo(cursor, dest_limpio)
+                id_destino = self._obtener_o_insertar_nodo(
+                    cursor, dest_limpio
+                )
 
                 query_insert = """
                 INSERT INTO conexiones (id_origen, id_destino, peso)
@@ -112,9 +119,13 @@ class DBHandler:
                 )
                 conn.commit()
         except sqlite3.IntegrityError as err:
-            raise ErrorIntegridadBD(f"Error de integridad: {err}") from err
-        except sqlite3.Error as err:
-            raise ErrorOperacionBD(f"Error operativo en SQLite: {err}") from err
+            raise ErrorIntegridadBD(
+                f"Error de integridad al guardar la conexión: {err}"
+            ) from err
+        except sqlite3.OperationalError as err:
+            raise ErrorOperacionBD(
+                f"Error operativo al guardar la conexión: {err}"
+            ) from err
 
     def obtener_conexiones_join(self) -> List[Tuple[str, str, float]]:
         """Consulta las conexiones mediante INNER JOIN para armar el grafo."""
@@ -128,11 +139,20 @@ class DBHandler:
         INNER JOIN nodos n2 ON c.id_destino = n2.id_nodo
         ORDER BY c.id_conexion ASC;
         """
-        with self._conectar() as conn:
-            cursor = conn.cursor()
-            cursor.execute(query_join)
-            filas = cursor.fetchall()
-            return [(str(f[0]), str(f[1]), float(f[2])) for f in filas]
+        try:
+            with self._conectar() as conn:
+                cursor = conn.cursor()
+                cursor.execute(query_join)
+                filas = cursor.fetchall()
+                return [(str(f[0]), str(f[1]), float(f[2])) for f in filas]
+        except sqlite3.OperationalError as err:
+            raise ErrorOperacionBD(
+                f"Error operativo al consultar las conexiones: {err}"
+            ) from err
+        except ValueError as err:
+            raise ErrorOperacionBD(
+                f"Error de conversión de datos al leer conexiones: {err}"
+            ) from err
 
     def obtener_dataframe_conexiones(self) -> pd.DataFrame:
         """Retorna un DataFrame de pandas con los tramos mediante JOIN."""
@@ -147,8 +167,17 @@ class DBHandler:
         INNER JOIN nodos n2 ON c.id_destino = n2.id_nodo
         ORDER BY c.id_conexion ASC;
         """
-        with self._conectar() as conn:
-            return pd.read_sql_query(query_df, conn)
+        try:
+            with self._conectar() as conn:
+                return pd.read_sql_query(query_df, conn)
+        except sqlite3.OperationalError as err:
+            raise ErrorOperacionBD(
+                f"Error operativo al generar la tabla de conexiones: {err}"
+            ) from err
+        except pd.errors.DatabaseError as err:
+            raise ErrorOperacionBD(
+                f"Error de pandas al procesar la consulta SQL: {err}"
+            ) from err
 
     def cargar_grafo_desde_bd(self) -> Grafo:
         """Construye y retorna una instancia de Grafo desde SQLite."""
